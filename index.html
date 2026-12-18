@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="A simple, offline-ready Smart Shopping & Expense Tracker." />
+  <title>CartMate — Smart Shopping & Expense Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #e2e8f0;
+      --checked-bg: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 2px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .currency-select {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .currency-select option {
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .budget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .budget-row label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .budget-row input {
+      width: 130px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-fill.over {
+      background: var(--danger);
+    }
+
+    .budget-alert {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .stat-value.checked {
+      color: var(--primary);
+    }
+
+    .stat-value.over {
+      color: var(--danger);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 90px 68px;
+      gap: 8px;
+    }
+
+    form input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    form input:focus,
+    .budget-row input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .btn-add {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .list-header h2 {
+      font-size: 1rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-small.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    li.checked {
+      background: var(--checked-bg);
+      border-color: #99f6e4;
+    }
+
+    li input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    li.checked .item-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-subtotal {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 0.95rem;
+    }
+
+    #install-banner {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 12px 16px;
+      border-radius: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    #install-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>CartMate</h1>
+        <p>Smart Shopping &amp; Expense Tracker</p>
+      </div>
+      <select id="currency-select" class="currency-select" aria-label="Choose currency">
+        <option value="$">$ USD/FJD</option>
+        <option value="€">€ EUR</option>
+        <option value="£">£ GBP</option>
+        <option value="₹">₹ INR</option>
+        <option value="¥">¥ JPY</option>
+        <option value="A$">A$ AUD</option>
+        <option value="NZ$">NZ$ NZD</option>
+      </select>
+    </header>
+
+    <div id="install-banner">
+      <span>Install CartMate for quick offline access.</span>
+      <button id="install-btn" type="button">Install</button>
+    </div>
+
+    <section class="card" aria-label="Budget limit">
+      <div class="budget-row">
+        <label for="budget-input">My Budget Limit</label>
+        <input id="budget-input" type="number" step="0.01" min="0" placeholder="Optional" />
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="budget-alert" class="budget-alert"></div>
+    </section>
+
+    <section class="summary" aria-label="Running totals">
+      <div class="stat">
+        <div class="stat-label">List Total</div>
+        <div class="stat-value" id="total-all">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">In Cart</div>
+        <div class="stat-value checked" id="total-checked">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="total-remaining">$0.00</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form id="item-form">
+        <input id="item-name" type="text" placeholder="Item name (e.g. Rice)" required />
+        <input id="item-price" type="number" step="0.01" min="0" placeholder="Price" required />
+        <input id="item-qty" type="number" min="1" value="1" placeholder="Qty" required />
+        <button class="btn-add" type="submit">+ Add Item</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Shopping List</h2>
+        <div class="actions">
+          <button id="clear-checked" class="btn-small" type="button">Clear Checked</button>
+          <button id="clear-all" class="btn-small danger" type="button">Clear All</button>
+        </div>
+      </div>
+      <ul id="item-list"></ul>
+      <div id="empty-state" class="empty">Your list is empty. Add your first item above!</div>
+    </section>
+
+    <footer>Works 100% offline. Data stays privately on your device.</footer>
+  </main>
+
+  <script>
+    const ITEMS_KEY = "cartmate_items_v1";
+    const BUDGET_KEY = "cartmate_budget_v1";
+    const CURRENCY_KEY = "cartmate_currency_v1";
+
+    let items = loadJSON(ITEMS_KEY, []);
+    let budget = parseFloat(localStorage.getItem(BUDGET_KEY)) || 0;
+    let currency = localStorage.getItem(CURRENCY_KEY) || "$";
+
+    const form = document.getElementById("item-form");
+    const nameInput = document.getElementById("item-name");
+    const priceInput = document.getElementById("item-price");
+    const qtyInput = document.getElementById("item-qty");
+    const budgetInput = document.getElementById("budget-input");
+    const currencySelect = document.getElementById("currency-select");
+    const progressFill = document.getElementById("progress-fill");
+    const budgetAlert = document.getElementById("budget-alert");
+    const listEl = document.getElementById("item-list");
+    const emptyEl = document.getElementById("empty-state");
+    const totalAllEl = document.getElementById("total-all");
+    const totalCheckedEl = document.getElementById("total-checked");
+    const totalRemainingEl = document.getElementById("total-remaining");
+    const clearCheckedBtn = document.getElementById("clear-checked");
+    const clearAllBtn = document.getElementById("clear-all");
+
+    currencySelect.value = currency;
+    if (budget > 0) budgetInput.value = budget;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+    }
+
+    function formatMoney(value) {
+      return currency + value.toFixed(2);
+    }
+
+    function updateBudgetBar(totalAll) {
+      if (budget <= 0) {
+        progressFill.style.width = "0%";
+        progressFill.classList.remove("over");
+        budgetAlert.style.display = "none";
+        totalAllEl.classList.remove("over");
+        return;
+      }
+
+      const pct = Math.min((totalAll / budget) * 100, 100);
+      progressFill.style.width = pct + "%";
+
+      if (totalAll > budget) {
+        const overBy = totalAll - budget;
+        progressFill.classList.add("over");
+        totalAllEl.classList.add("over");
+        budgetAlert.style.display = "block";
+        budgetAlert.textContent = `Over budget by ${formatMoney(overBy)}!`;
+      } else {
+        progressFill.classList.remove("over");
+        totalAllEl.classList.remove("over");
+        budgetAlert.style.display = "none";
+      }
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      let totalAll = 0;
+      let totalChecked = 0;
+
+      emptyEl.style.display = items.length === 0 ? "block" : "none";
+
+      items.forEach((item) => {
+        const subtotal = item.price * item.qty;
+        totalAll += subtotal;
+        if (item.checked) totalChecked += subtotal;
+
+        const li = document.createElement("li");
+        if (item.checked) li.classList.add("checked");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = item.checked;
+        checkbox.setAttribute("aria-label", `Mark ${item.name} as in cart`);
+        checkbox.addEventListener("change", () => {
+          item.checked = checkbox.checked;
+          saveItems();
+          render();
+        });
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "item-name";
+        nameDiv.textContent = item.name;
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "item-meta";
+        metaDiv.textContent = `${item.qty} × ${formatMoney(item.price)}`;
+
+        info.appendChild(nameDiv);
+        info.appendChild(metaDiv);
+
+        const subtotalDiv = document.createElement("div");
+        subtotalDiv.className = "item-subtotal";
+        subtotalDiv.textContent = formatMoney(subtotal);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-delete";
+        deleteBtn.textContent = "×";
+        deleteBtn.setAttribute("aria-label", `Delete ${item.name}`);
+        deleteBtn.addEventListener("click", () => {
+          items = items.filter((i) => i.id !== item.id);
+          saveItems();
+          render();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(info);
+        li.appendChild(subtotalDiv);
+        li.appendChild(deleteBtn);
+        listEl.appendChild(li);
+      });
+
+      totalAllEl.textContent = formatMoney(totalAll);
+      totalCheckedEl.textContent = formatMoney(totalChecked);
+      totalRemainingEl.textContent = formatMoney(totalAll - totalChecked);
+      updateBudgetBar(totalAll);
+    }
+
+    budgetInput.addEventListener("input", () => {
+      const val = parseFloat(budgetInput.value);
+      budget = !isNaN(val) && val > 0 ? val : 0;
+      localStorage.setItem(BUDGET_KEY, budget);
+      render();
+    });
+
+    currencySelect.addEventListener("change", () => {
+      currency = currencySelect.value;
+      localStorage.setItem(CURRENCY_KEY, currency);
+      render();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+      const qty = parseInt(qtyInput.value, 10);
+
+      if (!name || isNaN(price) || price < 0 || isNaN(qty) || qty < 1) return;
+
+      items.unshift({
+        id: Date.now() + Math.random().toString(16).slice(2),
+        name,
+        price,
+        qty,
+        checked: false
+      });
+
+      saveItems();
+      render();
+      form.reset();
+      qtyInput.value = "1";
+      nameInput.focus();
+    });
+
+    clearCheckedBtn.addEventListener("click", () => {
+      items = items.filter((i) => !i.checked);
+      saveItems();
+      render();
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (items.length === 0) return;
+      if (confirm("Clear your entire shopping list?")) {
+        items = [];
+        saveItems();
+        render();
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBanner = document.getElementById("install-banner");
+    const installBtn = document.getElementById("install-btn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.style.display = "flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.style.display = "none";
+    });
+
+    render();
+  </script>
+</body>
+</html>
