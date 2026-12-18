@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CartMate icon">
+  <rect width="512" height="512" rx="112" fill="#0f766e" />
+  <circle cx="256" cy="256" r="176" fill="#115e59" opacity="0.55" />
+  <path
+    d="M128 160h48l28 144h164l28-108H204"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="220" cy="356" r="24" fill="#ffffff" />
+  <circle cx="348" cy="356" r="24" fill="#ffffff" />
+  <path
+    d="M286 156v76m-38-38h76"
+    stroke="#99f6e4"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+</svg>
+
